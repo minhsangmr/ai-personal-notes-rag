@@ -71,6 +71,8 @@ async def upload_document(file: UploadFile):
         "saved_date": result["saved_date"],
         "raw_path": result["raw_path"],
         "processed_path": result["processed_path"],
+        "chunks_path": result["chunks_path"],
+        "chunks_count": result["chunks_count"],
         "text_preview": text[:_PREVIEW_LENGTH],
         "text_length": len(text),
     }
