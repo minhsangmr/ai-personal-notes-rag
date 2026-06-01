@@ -1,0 +1,13 @@
+Getting Started with AI
+Artificial intelligence is transforming how we work and live.
+
+Key Concepts
+Machine Learning
+Deep Learning
+Natural Language Processing
+
+Machine Learning
+ML is a subset of AI that enables systems to learn from data.
+print("hello world")
+Great power comes with great responsibility.
+Term Definition

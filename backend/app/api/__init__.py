@@ -1,8 +1,13 @@
 from fastapi import APIRouter
 
+from app.api.routes_documents import router as documents_router
+
 api_router = APIRouter()
 
 
 @api_router.get("/health")
 async def health_check():
     return {"status": "ok", "service": "ai-personal-notes-rag"}
+
+
+api_router.include_router(documents_router, prefix="/documents")
