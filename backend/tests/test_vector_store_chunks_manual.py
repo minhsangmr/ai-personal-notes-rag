@@ -1,5 +1,5 @@
 """
-Manual test script for loading chunks into ChromaDB via VectorStoreService.
+Manual test script for loading chunks into Qdrant via VectorStoreService.
 
 Usage::
 
@@ -66,7 +66,7 @@ def load_chunks_from_json(path: Path) -> list[TextChunk]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Load chunks into ChromaDB and run a similarity search."
+        description="Load chunks into Qdrant and run a similarity search."
     )
     parser.add_argument(
         "chunks_path",
@@ -121,10 +121,10 @@ def main() -> None:
     print("\nCollection reset.")
 
     # ---------------------------------------------------------------
-    # 4. Add chunks to ChromaDB
+    # 4. Add chunks to Qdrant
     # ---------------------------------------------------------------
     n_added = svc.add_chunks(chunks)
-    print(f"Added {n_added} chunk(s) to ChromaDB")
+    print(f"Added {n_added} chunk(s) to Qdrant")
 
     total = svc.count()
     print(f"Collection size after add: {total}")
