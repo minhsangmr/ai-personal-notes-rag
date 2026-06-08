@@ -1,10 +1,10 @@
-# Python
+.venv/
 __pycache__/
 *.pyc
-.venv/
 .env
+.env.local
+.DS_Store
 
-# Data
 data/raw/*
 data/processed/*
 data/chunks/*
