@@ -17,3 +17,10 @@ node_modules/
 
 # OS
 .DS_Store
+backend/.venv/
+backend/storage/
+backend/data/processed/
+.env
+backend/.env
+__pycache__/
+*.pyc
