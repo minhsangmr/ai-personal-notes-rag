@@ -27,3 +27,6 @@ __pycache__/
 # Local vector database
 backend/data/vector_db/
 data/vector_db/
+
+# Local test files
+backend/tests/sample.pdf
