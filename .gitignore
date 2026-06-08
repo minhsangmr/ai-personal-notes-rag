@@ -24,3 +24,6 @@ backend/data/processed/
 backend/.env
 __pycache__/
 *.pyc
+# Local vector database
+backend/data/vector_db/
+data/vector_db/
