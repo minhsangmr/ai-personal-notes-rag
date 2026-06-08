@@ -10,7 +10,7 @@ import uuid
 
 from fastapi import APIRouter, HTTPException, UploadFile
 
-from app.services.document_service import save_upload_file, process_document
+from app.services.document_service import save_upload_file, process_document, ingest_pdf
 
 router = APIRouter(tags=["documents"])
 
@@ -20,9 +20,9 @@ _PREVIEW_LENGTH = 500
 
 @router.post("/upload")
 async def upload_document(file: UploadFile):
-    """Upload an HTML file, parse it, and return document metadata.
+    """Upload an HTML or PDF file, parse it, and return document metadata.
 
-    Accepts only ``.html`` files.  Other extensions are rejected with HTTP 400.
+    Accepts ``.html`` and ``.pdf`` files. Other extensions are rejected with HTTP 400.
     """
 
     # --- Validate filename & extension ----------------------------------------
@@ -30,10 +30,11 @@ async def upload_document(file: UploadFile):
     if not filename:
         raise HTTPException(status_code=400, detail="No filename provided.")
 
-    if not filename.lower().endswith(".html"):
+    ext = filename.lower()
+    if not (ext.endswith(".html") or ext.endswith(".pdf")):
         raise HTTPException(
             status_code=400,
-            detail=f"Only .html files are accepted. Got: '{filename}'",
+            detail=f"Only .html and .pdf files are accepted. Got: '{filename}'",
         )
 
     # --- Read content ---------------------------------------------------------
@@ -44,6 +45,18 @@ async def upload_document(file: UploadFile):
 
     if not content:
         raise HTTPException(status_code=400, detail="Uploaded file is empty.")
+
+    if ext.endswith(".pdf"):
+        try:
+            summary = ingest_pdf(content, filename)
+            return {
+                "filename": summary["filename"],
+                "document_id": summary["document_id"],
+                "pages_processed": summary["pages_processed"],
+                "chunks_indexed": summary["chunks_indexed"],
+            }
+        except Exception as exc:
+            raise HTTPException(status_code=500, detail=f"PDF ingestion error: {exc}")
 
     # --- Generate unique ID & save raw file -----------------------------------
     document_id = uuid.uuid4().hex
