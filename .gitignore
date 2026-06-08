@@ -1,32 +1,31 @@
-.venv/
+# Python
 __pycache__/
 *.pyc
+.venv/
+backend/.venv/
+
+# Environment Variables
 .env
 .env.local
-.DS_Store
+backend/.env
 
+# Local Data Storage
 data/raw/*
 data/processed/*
 data/chunks/*
 data/vector_db/*
 
-# Node
-node_modules/
-.next/
-.env.local
-
-# OS
-.DS_Store
-backend/.venv/
-backend/storage/
+backend/data/raw/
 backend/data/processed/
-.env
-backend/.env
-__pycache__/
-*.pyc
-# Local vector database
 backend/data/vector_db/
-data/vector_db/
+backend/storage/
 
 # Local test files
 backend/tests/sample.pdf
+
+# Node / Frontend
+node_modules/
+.next/
+
+# OS
+.DS_Store
