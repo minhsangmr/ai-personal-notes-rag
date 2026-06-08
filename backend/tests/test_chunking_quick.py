@@ -32,6 +32,7 @@ def test_basic_chunking() -> None:
         text=text,
         chunk_size=20,
         overlap=5,
+        strategy="word",
     )
 
     assert len(chunks) > 0, "Expected at least one chunk"
@@ -56,13 +57,13 @@ def test_basic_chunking() -> None:
 def test_empty_text_raises_value_error() -> None:
     """Empty text must raise ValueError."""
     try:
-        chunk_text("d", "", chunk_size=20, overlap=5)
+        chunk_text("d", "", chunk_size=20, overlap=5, strategy="word")
         assert False, "Expected ValueError for empty text"
     except ValueError:
         pass
 
     try:
-        chunk_text("d", "   ", chunk_size=20, overlap=5)
+        chunk_text("d", "   ", chunk_size=20, overlap=5, strategy="word")
         assert False, "Expected ValueError for whitespace-only text"
     except ValueError:
         pass
@@ -78,7 +79,7 @@ def test_chunk_size_le_overlap_raises_value_error() -> None:
     ]
     for size, overlap in cases:
         try:
-            chunk_text("d", "some text here", chunk_size=size, overlap=overlap)
+            chunk_text("d", "some text here", chunk_size=size, overlap=overlap, strategy="word")
             assert False, f"Expected ValueError for chunk_size={size}, overlap={overlap}"
         except ValueError:
             pass
@@ -93,6 +94,7 @@ def test_save_chunks_to_json_writes_valid_json() -> None:
         text=_make_words(30),
         chunk_size=15,
         overlap=3,
+        strategy="word",
     )
 
     with tempfile.TemporaryDirectory() as tmpdir:
@@ -123,6 +125,7 @@ def test_metadata_keys_present() -> None:
         text=_make_words(25),
         chunk_size=10,
         overlap=2,
+        strategy="word",
     )
 
     required_keys = {"document_id", "chunk_index", "word_count", "chunk_size", "overlap"}
@@ -133,6 +136,26 @@ def test_metadata_keys_present() -> None:
     print("  ✓ metadata_keys_present")
 
 
+def test_character_chunking() -> None:
+    """Verify recursive character splitting works and returns proper chunks."""
+    text = "Hello world. This is a simple test text to verify character splitting.\n\nParagraph two is here."
+    chunks = chunk_text(
+        document_id="char_test",
+        text=text,
+        chunk_size=30,
+        overlap=5,
+        strategy="character",
+    )
+    assert len(chunks) > 1, f"Expected multiple character chunks, got {len(chunks)}"
+    for chunk in chunks:
+        assert len(chunk.text) <= 30, f"Chunk too long: {len(chunk.text)}"
+        assert chunk.document_id == "char_test"
+        assert "chunk_index" in chunk.metadata
+        assert "chunk_size" in chunk.metadata
+        assert "overlap" in chunk.metadata
+    print("  ✓ character_chunking")
+
+
 def main() -> None:
     print("Running chunking quick checks...\n")
     test_basic_chunking()
@@ -140,6 +163,7 @@ def main() -> None:
     test_chunk_size_le_overlap_raises_value_error()
     test_save_chunks_to_json_writes_valid_json()
     test_metadata_keys_present()
+    test_character_chunking()
     print("\nAll chunking checks passed!")
 
 
