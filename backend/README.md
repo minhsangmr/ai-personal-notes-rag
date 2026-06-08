@@ -65,6 +65,28 @@ uv run python tests/test_rag_answer_quick.py
 uv run python tests/test_learning_quick.py
 ```
 
+## Evaluation
+
+A lightweight RAG retrieval quality evaluation is implemented to assess the performance of the system against a small benchmark dataset.
+
+To run the quick evaluation test on the sample benchmark data:
+
+```bash
+uv run python tests/test_evaluation_quick.py
+```
+
+This script will:
+1. Ensure the local vector store has chunks ingested.
+2. Read a sample set of questions and ground truths from `app/evaluation/benchmark_rag.csv`.
+3. Retrieve relevant chunks and generate answers for each question.
+4. Calculate lightweight metrics: retrieved chunk counts, citation presence rate, and average similarity score.
+5. Export the detailed evaluation results to `app/evaluation/results/evaluation_results.json`.
+
+You can modify the benchmark questions and ground truths in `app/evaluation/benchmark_rag.csv` to evaluate against your own custom dataset.
+
+### Future RAGAS Integration (Optional)
+There are placeholders in `app/evaluation/rag_evaluator.py` indicating how to integrate and run heavy metrics like `faithfulness`, `answer_relevancy`, `context_precision`, and `context_recall` using `ragas`.
+
 ## How to Run API
 
 Start the FastAPI development server:
