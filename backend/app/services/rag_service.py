@@ -7,8 +7,9 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional
 
+import jinja2
 from app.core.config import settings
-from app.schemas.rag import ChunkMetadata, Citation, RetrievedChunk
+from app.schemas.rag import ChunkMetadata, Citation, RetrievedChunk, RagAnswer
 from app.services.vector_store_service import VectorStoreService
 
 
@@ -92,3 +93,55 @@ class RagService:
             "citations": [c.model_dump() for c in citations],
             "chunks": [c.model_dump() for c in chunks],
         }
+
+    def render_answer_prompt(self, question: str, chunks: List[RetrievedChunk]) -> str:
+        """
+        Render the answer prompt using Jinja2 template and retrieved chunks.
+        """
+        prompt_path = settings._PROJECT_ROOT / "app" / "prompts" / "answer.jinja2"
+        with open(prompt_path, "r", encoding="utf-8") as f:
+            template_str = f.read()
+
+        context_chunks = []
+        for i, chunk in enumerate(chunks):
+            marker = str(i + 1)
+            filename = chunk.metadata.get("source", chunk.metadata.get("filename", "unknown"))
+            page = chunk.metadata.get("page_number", chunk.metadata.get("page", "unknown"))
+            context_chunks.append({
+                "marker": marker,
+                "filename": filename,
+                "page": page,
+                "text": chunk.text
+            })
+
+        template = jinja2.Template(template_str)
+        return template.render(question=question, chunks=context_chunks)
+
+    def answer(self, question: str, top_k: Optional[int] = None) -> RagAnswer:
+        """
+        Perform RAG to answer the question: retrieve chunks, build prompt, call LLM.
+        """
+        chunks = self.retrieve(question, top_k=top_k)
+        citations = self.format_citations(chunks)
+
+        if not chunks:
+            return RagAnswer(
+                question=question,
+                answer="I do not have enough information to answer your question.",
+                citations=[],
+                chunks=[]
+            )
+
+        prompt = self.render_answer_prompt(question, chunks)
+
+        # Initialize LLMService on demand to make testing/swapping easier
+        from app.services.llm_service import LLMService
+        llm_service = LLMService()
+        answer_text = llm_service.generate(prompt)
+
+        return RagAnswer(
+            question=question,
+            answer=answer_text,
+            citations=citations,
+            chunks=chunks
+        )

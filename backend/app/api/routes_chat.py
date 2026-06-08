@@ -9,10 +9,15 @@ from pydantic import BaseModel, Field
 
 from fastapi import APIRouter, Depends
 
-from app.schemas.rag import Citation, RetrievedChunk
+from app.schemas.rag import Citation, RetrievedChunk, RagAnswer
 from app.services.rag_service import RagService
 
 router = APIRouter()
+
+
+class AskRequest(BaseModel):
+    question: str = Field(..., description="The question to ask the RAG system.")
+    top_k: Optional[int] = Field(None, description="Optional limit on retrieved chunks.")
 
 
 class DebugRetrievalRequest(BaseModel):
@@ -41,6 +46,21 @@ def debug_retrieval(
     without calling any LLM.
     """
     return rag_service.debug_retrieval(
+        question=request.question,
+        top_k=request.top_k,
+    )
+
+
+@router.post("/ask", response_model=RagAnswer)
+def ask(
+    request: AskRequest,
+    rag_service: RagService = Depends(get_rag_service),
+) -> RagAnswer:
+    """
+    Perform RAG using the retrieved context and 9Router LLM generation.
+    Returns the answer, citations, and chunks.
+    """
+    return rag_service.answer(
         question=request.question,
         top_k=request.top_k,
     )

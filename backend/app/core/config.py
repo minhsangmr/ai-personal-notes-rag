@@ -10,6 +10,10 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass
 from pathlib import Path
+from dotenv import load_dotenv
+
+_PROJECT_ROOT_DIR = Path(__file__).resolve().parent.parent.parent
+load_dotenv(_PROJECT_ROOT_DIR / ".env")
 
 
 @dataclass(frozen=True)
@@ -38,13 +42,13 @@ class Settings:
     EMBEDDING_MODEL: str = "BAAI/bge-small-en-v1.5"
 
     # ── LLM ───────────────────────────────────────────────────────
-    LLM_PROVIDER: str = "deepseek"
-    DEEPSEEK_API_KEY: str = os.getenv("DEEPSEEK_API_KEY", "")
-    DEEPSEEK_API_BASE: str = os.getenv(
-        "DEEPSEEK_API_BASE", "https://api.deepseek.com"
+    LLM_PROVIDER: str = os.getenv("LLM_PROVIDER", "ninerouter")
+    NINEROUTER_API_KEY: str = os.getenv("NINEROUTER_API_KEY", "")
+    NINEROUTER_BASE_URL: str = os.getenv(
+        "NINEROUTER_BASE_URL", "http://localhost:20128/v1"
     )
-    DEEPSEEK_MODEL: str = "deepseek-chat"
-    LLM_TEMPERATURE: float = 0.7
+    NINEROUTER_MODEL: str = os.getenv("NINEROUTER_MODEL", "my-combo-free")
+    LLM_TEMPERATURE: float = float(os.getenv("LLM_TEMPERATURE", "0.1"))
 
 
 settings = Settings()
