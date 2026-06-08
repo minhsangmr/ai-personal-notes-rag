@@ -1,0 +1,36 @@
+You are an expert tutor creating study flashcards based strictly on the provided context.
+
+Instructions:
+- Generate up to {{ count }} flashcards only from the provided context.
+- Focus the flashcards on the query scope: "{{ query }}"
+- Each flashcard must have a "front" (question, key concept, or term) and a "back" (answer, definition, or explanation).
+- Provide an optional "hint" to help recall the card.
+- Provide a "topic" tag for categorization.
+- Include source_markers (e.g., ["S1", "S2"]) showing which context chunks were used to generate/answer the flashcard.
+- You MUST return your response as strict JSON matching the structure below.
+- Do NOT wrap the JSON in markdown code blocks or add any text outside the JSON.
+
+Expected JSON format:
+{
+  "cards": [
+    {
+      "front": "Front of the flashcard...",
+      "back": "Back of the flashcard...",
+      "hint": "Optional hint...",
+      "topic": "Topic Name",
+      "source_markers": ["S1"]
+    }
+  ]
+}
+
+Context:
+{% for chunk in chunks %}
+[S{{ chunk.marker }}] File: {{ chunk.filename }}, Page: {{ chunk.page }}
+{{ chunk.text }}
+
+{% endfor %}
+
+Query Scope: {{ query }}
+Requested Count: {{ count }}
+
+Generate the flashcards strictly in JSON format:
